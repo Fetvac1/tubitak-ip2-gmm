@@ -1,0 +1,6 @@
+{
+  "max_mean_diff": 0.0006612975920874398,
+  "max_var_diff": 0.0002258890349913223,
+  "max_weight_diff": 0.0008171341255669984,
+  "is_numerically_equivalent": true
+}
