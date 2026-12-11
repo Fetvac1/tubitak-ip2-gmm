@@ -3,4 +3,7 @@ __pycache__/
 veri_hazir/
 ornek_paket/
 *.npy
+*.pkl
 .DS_Store
+sonuclar/hasta_kod_eslemesi_*.csv
+rapor/node_modules/

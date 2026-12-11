@@ -1,0 +1,75 @@
+{
+  "secilen_em_ayari": {
+    "K": 3,
+    "varyans_alt_siniri": 0.0001,
+    "tol": 0.001
+  },
+  "baslangic_karsilastirmasi": [
+    {
+      "baslangic": "kmeans_kuantil",
+      "yakinsayan_gecerli_kesit": 578,
+      "secilen_cozum_bu_baslangic": 393,
+      "birincil_ortalama_hasta_dice": 0.5326091110861116,
+      "medyan_hasta_dice": 0.5648295767484532,
+      "kacirilan_tumorlu_kesit_orani": 0.09045226130653267,
+      "secilen_maske_ile_ortalama_kesit_dice": 0.9776532238296087,
+      "secilen_maske_ile_tam_ayni_kesit_orani": 0.934819897084048
+    },
+    {
+      "baslangic": "kmeans++_t1",
+      "yakinsayan_gecerli_kesit": 578,
+      "secilen_cozum_bu_baslangic": 37,
+      "birincil_ortalama_hasta_dice": 0.5082073887833365,
+      "medyan_hasta_dice": 0.518469997962579,
+      "kacirilan_tumorlu_kesit_orani": 0.08542713567839195,
+      "secilen_maske_ile_ortalama_kesit_dice": 0.9721435264821007,
+      "secilen_maske_ile_tam_ayni_kesit_orani": 0.9331046312178388
+    },
+    {
+      "baslangic": "kmeans++_t2",
+      "yakinsayan_gecerli_kesit": 578,
+      "secilen_cozum_bu_baslangic": 148,
+      "birincil_ortalama_hasta_dice": 0.44592984196264396,
+      "medyan_hasta_dice": 0.497796895290857,
+      "kacirilan_tumorlu_kesit_orani": 0.19597989949748743,
+      "secilen_maske_ile_ortalama_kesit_dice": 0.9009699817121656,
+      "secilen_maske_ile_tam_ayni_kesit_orani": 0.79073756432247
+    },
+    {
+      "baslangic": "en_yuksek_log_olabilirlik (secilen)",
+      "yakinsayan_gecerli_kesit": 578,
+      "secilen_cozum_bu_baslangic": 578,
+      "birincil_ortalama_hasta_dice": 0.5277840547883941,
+      "medyan_hasta_dice": 0.542606048080866,
+      "kacirilan_tumorlu_kesit_orani": 0.10050251256281408,
+      "secilen_maske_ile_ortalama_kesit_dice": 1.0,
+      "secilen_maske_ile_tam_ayni_kesit_orani": 1.0
+    }
+  ],
+  "secilen_ile_diger_baslangiclar_log_olabilirlik_farki": {
+    "n": 1734,
+    "sifir_orani(<1e-9)": 0.6164936562860438,
+    "medyan": 0.0,
+    "max": 0.13294711648586022
+  },
+  "yakinsama_ozeti_secilen": {
+    "K": 3,
+    "varyans_alt_siniri": 0.0001,
+    "tol": 0.001,
+    "kesit": 583,
+    "basarili_kesit": 578,
+    "yetersiz_on_plan": 5,
+    "em_basarisiz": 0,
+    "yetersiz_farkli_deger": 0,
+    "baslangiclar_ayni_cozum_orani": 0.21280276816608998,
+    "kmeans_kuantil_yakinsayan": 578,
+    "kmeans_kuantil_gecersiz": 0,
+    "kmeans_kuantil_ort_iter": 6.553633217993079,
+    "kmeans++_t1_yakinsayan": 578,
+    "kmeans++_t1_gecersiz": 0,
+    "kmeans++_t1_ort_iter": 6.610726643598616,
+    "kmeans++_t2_yakinsayan": 578,
+    "kmeans++_t2_gecersiz": 0,
+    "kmeans++_t2_ort_iter": 6.4878892733564015
+  }
+}

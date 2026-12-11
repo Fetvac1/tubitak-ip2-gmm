@@ -1,0 +1,21 @@
+{
+  "kosul": "gurultu std=0.05 tohum=1",
+  "kesit_secimi": "tumor alani > 2000 piksel olan ilk 40 test kesiti",
+  "on_plan_alan_medyan": [
+    26699.5,
+    26843.5
+  ],
+  "tahmin_alan_medyan": [
+    935.0,
+    111.0
+  ],
+  "en_parlak_bilesen_ortalama": [
+    0.433600131912678,
+    0.46817509293540416
+  ],
+  "en_parlak_bilesen_std": [
+    0.1216039379736112,
+    0.11821723945954568
+  ],
+  "not": "her cift [temiz, gurultulu]"
+}

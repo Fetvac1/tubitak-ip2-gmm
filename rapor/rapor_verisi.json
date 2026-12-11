@@ -1,0 +1,1701 @@
+{
+ "baslik": "GMM/EM ile Beyin MR (FLAIR) Tümör Bölütleme — İP2 Teknik Raporu",
+ "yazar": "Muhammet Emre Arıcı",
+ "bloklar": [
+  {
+   "tur": "baslik",
+   "metin": "GMM/EM ile Beyin MR (FLAIR) Tümör Bölütleme"
+  },
+  {
+   "tur": "altbaslik",
+   "metin": "**TÜBİTAK 2209-A — İş Paketi 2 (GMM/EM ve Bayes posterioru) Teknik Raporu**"
+  },
+  {
+   "tur": "altbaslik",
+   "metin": "Proje: Beyin MR Görüntülerinde Tümör Bölütleme Yöntemlerinin Hasta Bazlı Karşılaştırılması ve Model Güvenilirliğinin Değerlendirilmesi"
+  },
+  {
+   "tur": "altbaslik",
+   "metin": "İP2 sorumlusu: Muhammet Emre Arıcı  |  Veri: LGG MRI Segmentation (TCGA/TCIA), ortak veri paketi v1  |  Aralık 2026"
+  },
+  {
+   "tur": "h1",
+   "metin": "1. Özet"
+  },
+  {
+   "tur": "p",
+   "metin": "Bu rapor, araştırma önerisinin İP2 bölümünde tanımlanan Gauss karışım modeli ve Beklenti Maksimizasyonu (GMM/EM) yönteminin öneriyle birebir uyumlu olarak yeniden uygulanmasını ve ortak protokolle değerlendirilmesini belgeler. GMM/EM, her kesitin görüntü ön planındaki FLAIR yoğunluklarına ayrı ayrı uygulanmış; bileşen sayısı, başlangıçlar, varyans alt sınırı, yakınsama toleransı, tümör bileşeni seçimi, posterior karar eşiği ve morfolojik son işlem yalnızca doğrulama kümesinde seçilip test açılmadan dondurulmuştur (SHA-256: 3187307a2642e1a4…). Test kümesi bu ayarla bir kez değerlendirilmiştir."
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 1. Nihai test sonuçları (16 test hastası, hepsi pozitif referanslı)",
+   "basliklar": [
+    "Ölçüt",
+    "GMM/EM",
+    "Sabit eşikleme (referans)"
+   ],
+   "satirlar": [
+    [
+     "Ortalama hasta Dice (birincil)",
+     "0,454",
+     "0,118"
+    ],
+    [
+     "  %95 bootstrap GA",
+     "[0,300; 0,607]",
+     "[0,058; 0,181]"
+    ],
+    [
+     "  %80 bootstrap GA",
+     "[0,351; 0,556]",
+     "[0,076; 0,160]"
+    ],
+    [
+     "Medyan hasta Dice [Q1; Q3]",
+     "0,486 [0,186; 0,782]",
+     "0,081 [0,001; 0,200]"
+    ],
+    [
+     "Ortalama hasta IoU",
+     "0,350",
+     "0,067"
+    ],
+    [
+     "Ortalama hasta duyarlılığı",
+     "0,439",
+     "0,298"
+    ],
+    [
+     "Kaçırılan tümörlü kesit oranı",
+     "%9,7",
+     "%0,5"
+    ],
+    [
+     "Boş referanslı kesitte FP olan kesit oranı",
+     "%71,3",
+     "%90,3"
+    ],
+    [
+     "Düşük tümör yükü alt grubu: ortalama Dice (n)",
+     "0,301 (2)",
+     "0,001 (2)"
+    ]
+   ],
+   "not": "Eşleştirilmiş fark (GMM/EM − sabit eşikleme) = 0,337; %95 GA [0,213; 0,459], %80 GA [0,254; 0,418] (2.000 hasta bootstrap örneklemi, tohum 2026). Sabit eşikleme İP1'in temel çizgisidir; burada yalnızca eşleştirilmiş karşılaştırma için öneride tanımlanan kuralla yeniden üretilmiştir.",
+   "genislikler": [
+    3.2,
+    2,
+    2
+   ],
+   "sayisal": false
+  },
+  {
+   "tur": "p",
+   "metin": "GMM/EM, sabit eşiklemeye göre ortalama hasta Dice değerinde 0,337 puanlık bir artış sağlamıştır; eşleştirilmiş %95 güven aralığı ([0,213; 0,459]) sıfırı içermemektedir. Buna karşın hastalar arası dağılım geniştir (Q1 = 0,186, Q3 = 0,782); 3 hastada Dice 0,1'in altındadır. Doğrulamadaki değer (0,528) ile test değeri (0,454) arasındaki fark, 6.480 yapılandırmanın doğrulamada denenmesinden beklenen iyimserliği yansıtır. Düşük tümör yükü alt grubunda test kümesinde yalnızca 2 hasta bulunduğundan (T02, T13) bu alt grup sonucu keşfedici niteliktedir."
+  },
+  {
+   "tur": "h1",
+   "metin": "2. Öneriyle uyum: önceki sürümden yapılan değişiklikler"
+  },
+  {
+   "tur": "p",
+   "metin": "Önceki çalışma (klasör: arsiv_onceki_surum/) öneride tanımlanan İP2 protokolünden birçok noktada ayrılıyordu. Bu sürümde bütün yöntem öneri metnine göre yeniden kurulmuştur. Önceki sürümün sonuçları (test Dice 0,558) bu raporda KULLANILMAMIŞTIR; test kümesi o çalışmada beş kez görüldüğü ve yöntem öneriden farklı olduğu için karşılaştırılabilir değildir."
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 2. Öneri maddesi, önceki sürüm ve bu sürüm",
+   "basliklar": [
+    "Öneri (İP2 / 2.3 / İP5)",
+    "Önceki sürüm",
+    "Bu sürüm"
+   ],
+   "satirlar": [
+    [
+     "GMM/EM her kesitin ön plan yoğunluklarına ayrı ayrı",
+     "Hasta başına, bütün kesitlerin pikselleri birlikte",
+     "Her kesite ayrı, yalnız o kesitin etiketsiz yoğunlukları"
+    ],
+    [
+     "Ortak girdi: 256×256 FLAIR, I/255",
+     "z-skor, Gauss yumuşatma, 4 öznitelik (yerel ort./std, asimetri)",
+     "Yalnız ortak FLAIR yoğunluğu (1B GMM), ek normalizasyon yok"
+    ],
+    [
+     "Ön plan yalnız MR'dan; arka plan 0 değilse görüntü temelli kural",
+     "Doğrulanmadan img>0 / sezgisel maske",
+     "Envanterde arka planın sıfır OLMADIĞI gösterildi; kural eğitimde tanımlandı (Bölüm 3.2)"
+    ],
+    [
+     "K ∈ {2, 3, 4}",
+     "K ∈ {4,5,6} ve {5,6,7}",
+     "K ∈ {2, 3, 4}"
+    ],
+    [
+     "Her K en az iki başlangıç, K-means başlangıcı",
+     "Kuantil/rastgele veya sklearn n_init",
+     "Üç k-means başlangıcı (kuantil, k-means++ ×2)"
+    ],
+    [
+     "Yakınsayan geçerli çözümler içinden en yüksek log-olabilirlik",
+     "Kısmen",
+     "Evet, kayıtlı"
+    ],
+    [
+     "Varyans alt sınırı ve tolerans doğrulamada",
+     "Sabit",
+     "{1e-5,1e-4,1e-3} × {1e-3,1e-5} doğrulamada"
+    ],
+    [
+     "En yüksek 1 veya 2 bileşen; posterior eşiği doğrulamada",
+     "Kısmen",
+     "Evet"
+    ],
+    [
+     "Morfolojik son işlem doğrulamada seçilir, testten önce dondurulur",
+     "3B bileşen analizi, alan sınırı vb.; test sonucuna bakılarak seçim",
+     "2B son işlem doğrulamada; SHA-256 ile dondurma"
+    ],
+    [
+     "Test yalnız bir kez, dondurulmuş ayarla",
+     "Test 5 kez ölçüldü, karar için kullanıldı",
+     "Test erişim kaydı: 1 erişim"
+    ],
+    [
+     "NumPy/SciPy EM referans GMM ile aynı başlangıçta kontrol",
+     "Yalnız ortalama/varyans farkı (1 kesit)",
+     "30 eğitim kesiti × K × 2 başlangıç × 2 kip, ham piksellerle"
+    ],
+    [
+     "Başarısız çıkarım: boş maske, kayıt, değerlendirmede tutulur",
+     "Yakınsamayan hasta atlanıyordu",
+     "Kesit başına kayıt; değerlendirmede tutulur"
+    ],
+    [
+     "Boş maske kuralları, IQR, bootstrap %80/%95 GA",
+     "Yok",
+     "Var"
+    ],
+    [
+     "Düşük tümör yükü alt grubu (eğitim 25. yüzdelik)",
+     "Yok",
+     "Var"
+    ],
+    [
+     "Kesit düzeyi ölçütler, boş referanslı kesit FP'leri",
+     "Yok",
+     "Var"
+    ],
+    [
+     "Parlaklık/gürültü dayanıklılığı (4 koşul, 3 tohum)",
+     "Yok",
+     "Var"
+    ],
+    [
+     "Çıkarım süresi ve bellek",
+     "Yok",
+     "Var"
+    ],
+    [
+     "Hasta kimlikleri yeniden kodlanır",
+     "TCGA kimlikleri",
+     "T01–T16 / V01–V16"
+    ]
+   ],
+   "not": null,
+   "genislikler": [
+    3,
+    2.6,
+    3
+   ],
+   "sayisal": false
+  },
+  {
+   "tur": "h1",
+   "metin": "3. Veri ve envanter"
+  },
+  {
+   "tur": "h2",
+   "metin": "3.1 Kümeler ve denetimler"
+  },
+  {
+   "tur": "p",
+   "metin": "Ortak veri paketi (v1) kullanılmıştır: FLAIR kanalı (orijinal TIFF'in 2. kanalı), 256×256, yeniden boyutlandırma yok, I/255 sabit ölçekleme; maskeler ikili. Envanter adımı (adim1_envanter.py) şunları doğrulamıştır: bütün dosyaların SHA-256 özetleri, boyut/tip/değer aralığı, görüntü–maske dosya adı eşleşmesi, kayıtlı tümör piksel sayısının maske ile aynılığı, kesit numaralarının ardışıklığı, 8 bitlik ölçek ve kümeler arasında ortak hasta bulunmadığı (%100 kontrol). Test maskeleri yalnızca bu bütünlük ve eşleşme kontrolleri için okunmuştur."
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 3. Hasta bazlı ayrım",
+   "basliklar": [
+    "Küme",
+    "Hasta",
+    "Oran",
+    "Kesit",
+    "Pozitif maskeli",
+    "Boş maskeli",
+    "Tamamen siyah FLAIR",
+    "Dışlanan"
+   ],
+   "satirlar": [
+    [
+     "Eğitim",
+     "78",
+     "%70,9",
+     "2757",
+     "968",
+     "1789",
+     "21",
+     "0"
+    ],
+    [
+     "Doğrulama",
+     "16",
+     "%14,5",
+     "583",
+     "199",
+     "384",
+     "5",
+     "0"
+    ],
+    [
+     "Test",
+     "16",
+     "%14,5",
+     "589",
+     "206",
+     "383",
+     "4",
+     "0"
+    ]
+   ],
+   "not": "Kümeler arası ortak hasta: yok. Yinelenen kesit grupları: 2 (farklı hastalar arası: 1); bunlar tamamen siyah kesitlerdir ve farklı hastalara ait oldukları için silinmemiştir. Her hastanın referansında en az bir pozitif piksel vardır; referansı tamamen boş hasta yoktur.",
+   "genislikler": null,
+   "sayisal": true
+  },
+  {
+   "tur": "h2",
+   "metin": "3.2 Arka plan denetimi ve ön plan kuralı"
+  },
+  {
+   "tur": "p",
+   "metin": "Öneri, arka planın sıfır yoğunlukla kodlandığı envanterde doğrulanırsa sıfırdan büyük piksellerin ön plan kabul edileceğini, aksi halde görüntü temelli bir kuralın veri hazırlama aşamasında tanımlanacağını belirtir. Eğitim kesitlerinde görüntü kenarındaki 12 piksellik bantta tam sıfır olan piksellerin oranı yalnızca %31,6; kesit başına sıfır piksel oranının medyanı ise %5,0 düzeyindedir. Arka plan düşük düzeyli gürültü içerir (kenar bandında değerlerin %90'ı ≤ 6/255). Dolayısıyla “I > 0” kuralı görüntünün neredeyse tamamını ön plan yapar ve koşul sağlanmamaktadır."
+  },
+  {
+   "tur": "p",
+   "metin": "Bu nedenle yalnız MR görüntüsünden hesaplanan şu kural tanımlanmıştır (referans maske kullanılmaz): G = Gauss(I, σ = 1); M = delik_doldur(en_büyük_bileşen(açma(G > α·P99(G), 2 tekrar))). α, eğitim kümesinde aday değerler arasından, eğitim tümör piksellerinin en az %99,95'ini kapsayanlar içinde görüntü kenarı kaplaması en düşük olan olarak seçilmiştir. Bu kural doğrulama ve test verisine bakılmadan sabitlenmiştir."
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 4. Ön plan kuralı adayları (yalnız eğitim kümesi)",
+   "basliklar": [
+    "α",
+    "Eğitim tümör kapsama",
+    "Ortalama kenar bandı kaplaması",
+    "Seçim"
+   ],
+   "satirlar": [
+    [
+     "0,05",
+     "%100,000",
+     "%11,75",
+     ""
+    ],
+    [
+     "0,08",
+     "%99,961",
+     "%7,60",
+     ""
+    ],
+    [
+     "0,10",
+     "%99,960",
+     "%7,07",
+     ""
+    ],
+    [
+     "0,12",
+     "%99,989",
+     "%6,69",
+     "seçildi"
+    ],
+    [
+     "0,15",
+     "%99,940",
+     "%6,20",
+     ""
+    ],
+    [
+     "0,20",
+     "%99,834",
+     "%5,50",
+     ""
+    ]
+   ],
+   "not": null,
+   "genislikler": null,
+   "sayisal": true
+  },
+  {
+   "tur": "h2",
+   "metin": "3.3 Tümör yükü ve düşük yük alt grubu"
+  },
+  {
+   "tur": "p",
+   "metin": "Veri paketi ve 2B TIFF kaynakları piksel aralığı ve kesit aralığı bilgisi içermediğinden mm³ cinsinden hacim hesaplanmamıştır. Öneride tanımlandığı gibi hastanın mevcut kesitlerindeki toplam pozitif referans piksel sayısı “etiketli tümör piksel yükü” olarak kullanılmıştır. Eşik, pozitif referanslı 78 eğitim hastasının yük dağılımının 25. yüzdeliği olarak **7.641 piksel** biçiminde sabitlenmiştir (eğitim medyanı 19.073, aralık 1.870–83.395). Doğrulama ve test hastalarından yükü bu eşiğe eşit veya küçük olanlar düşük yük grubuna atanmış, eşik yeniden hesaplanmamıştır. Bu tanım hastanın toplam etiketli yüküne dayanır; tek tek küçük lezyon tespiti veya klinik küçük tümör sınıflaması değildir."
+  },
+  {
+   "tur": "h1",
+   "metin": "4. Yöntem"
+  },
+  {
+   "tur": "h2",
+   "metin": "4.1 Model, E ve M adımları"
+  },
+  {
+   "tur": "p",
+   "metin": "Bir kesitin ön plan maskesindeki yoğunluklar x₁,…,x_N olsun. K bileşenli tek boyutlu Gauss karışımı:"
+  },
+  {
+   "tur": "denklem",
+   "metin": "p(x) = Σₖ πₖ · 𝒩(x | μₖ, σₖ²),   Σₖ πₖ = 1"
+  },
+  {
+   "tur": "p",
+   "metin": "E adımında her piksel için Bayes kuralıyla bileşen posterioru (sorumluluk) hesaplanır:"
+  },
+  {
+   "tur": "denklem",
+   "metin": "γₙₖ = πₖ 𝒩(xₙ | μₖ, σₖ²) / Σⱼ πⱼ 𝒩(xₙ | μⱼ, σⱼ²)"
+  },
+  {
+   "tur": "p",
+   "metin": "M adımında beklenen tam log-olabilirlik en büyütülür:"
+  },
+  {
+   "tur": "denklem",
+   "metin": "Nₖ = Σₙ γₙₖ,   πₖ = Nₖ / N,   μₖ = (1/Nₖ) Σₙ γₙₖ xₙ,   σₖ² = max( (1/Nₖ) Σₙ γₙₖ (xₙ − μₖ)², σ²_min )"
+  },
+  {
+   "tur": "p",
+   "metin": "Durdurma ölçütü ortalama log-olabilirliğin L = (1/N) Σₙ log p(xₙ) ardışık iki iterasyondaki değişiminin tol değerinden küçük olmasıdır (en fazla 1000 iterasyon). Log-olabilirlik log-sum-exp ile sayısal kararlı hesaplanır. Veri 8 bitlik olduğundan (k/255) bir kesitte en fazla 256 farklı yoğunluk bulunur; EM, farklı değerler vⱼ ve sayıları cⱼ üzerinde ağırlıklı olarak yürütülür. Σₙ f(xₙ) = Σⱼ cⱼ f(vⱼ) olduğundan bu bir yaklaşım değildir, piksel düzeyindeki EM ile özdeştir (Bölüm 4.6'da ham piksellerle doğrulanmıştır)."
+  },
+  {
+   "tur": "h2",
+   "metin": "4.2 Başlangıçlar ve çözüm seçimi"
+  },
+  {
+   "tur": "p",
+   "metin": "Her bileşen sayısı için üç farklı k-means başlangıcı kullanılır: (i) merkezleri ağırlıklı kuantillerde ((k+0,5)/K) başlatılan k-means, (ii–iii) farklı sabit tohumlarla (2027, 2028) ağırlıklı k-means++ tohumlamalı k-means. Her k-means çözümünün kümelerinden (π, μ, σ²) başlangıçları elde edilir. Yakınsayan ve geçerli (sonlu parametreler, her bileşende en az bir piksel karşılığı kütle, σ² > 0) çözümler arasından ortalama log-olabilirliği en yüksek olan seçilir. Bileşenler görüntüler arasında farklı sırada oluşabildiği için ortalamaya göre artan sırada dizilir."
+  },
+  {
+   "tur": "h2",
+   "metin": "4.3 Tümör adayı ve posterior karar eşiği"
+  },
+  {
+   "tur": "p",
+   "metin": "Tümör adayı olarak en yüksek ortalamalı bileşen (top_m = 1) veya ortalaması en yüksek iki bileşenin birleşimi (top_m = 2) değerlendirilmiştir. Piksel tümör posterioru P(T | x) = Σ_{k∈T} γₖ(x) olup P(T | x) ≥ eşik olan ön plan pikselleri tümör adayıdır. Eşik adayları 0,50–0,95 (0,05 adım)."
+  },
+  {
+   "tur": "h2",
+   "metin": "4.4 Morfolojik son işlem"
+  },
+  {
+   "tur": "p",
+   "metin": "Öneri morfolojik son işlem uygulanacaksa işlemlerin ve parametrelerinin doğrulamada seçilip testten önce dondurulmasını öngörür. İki bileşenli bir son işlem ailesi tanımlanmıştır ve hepsi kesit başına 2B'dir: (a) kenar bandı: ön plan maskesinin r piksellik Öklid aşındırmasının dışında kalan tahminler silinir (r ∈ {0, 5, 10, 15, 20, 25}); kafatası çıkarılmamış FLAIR'de parlak kafa derisi/kemik iliği halkasını hedefler; (b) temizleme: yok / 3×3 açma–kapama / açma–kapama + kesitteki en büyük 8-bağlı bileşen. Kesitler arası (3B) bir işlem kullanılmamıştır."
+  },
+  {
+   "tur": "h2",
+   "metin": "4.5 Başarısız çıkarım kuralı"
+  },
+  {
+   "tur": "p",
+   "metin": "Ön planı 100 pikselden küçük kesitlerde veya hiçbir başlangıcın yakınsayan geçerli bir çözüm üretmediği kesitlerde tahmin maskesi önceden belirlenen kural gereği boş bırakılır, nedeni kaydedilir ve kesit değerlendirmeden çıkarılmaz."
+  },
+  {
+   "tur": "h2",
+   "metin": "4.6 Referans uygulama ile sayısal kontrol"
+  },
+  {
+   "tur": "p",
+   "metin": "Eğitim kümesinden sabit tohumla seçilen 30 kesitte, K ∈ {2, 3, 4} ve iki başlangıç için NumPy/SciPy EM ile scikit-learn GaussianMixture aynı k-means başlangıç parametreleriyle (weights_init, means_init, precisions_init) çalıştırılmıştır. Bizim uygulama ağırlıklı farklı-değer biçiminde, scikit-learn ham pikseller üzerinde çalışır; böylece ağırlıklı hesaplamanın özdeşliği de sınanır. scikit-learn reg_covar eklediği, bizimki alt sınır uyguladığı için karşılaştırma reg_covar = 0 ve bağlayıcı olmayan alt sınırla (1e-12) yapılmıştır."
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 5. NumPy EM ile scikit-learn arasındaki en büyük mutlak farklar (dejenere olmayan karşılaştırmalar)",
+   "basliklar": [
+    "Kip",
+    "n",
+    "π",
+    "μ",
+    "σ² (göreli)",
+    "Log-olabilirlik",
+    "Posterior",
+    "Aynı iterasyon sayısı"
+   ],
+   "satirlar": [
+    [
+     "sabit 50 iter",
+     "174",
+     "2.5e-12",
+     "1.6e-13",
+     "4.8e-12",
+     "1.4e-13",
+     "6.8e-12",
+     "%100"
+    ],
+    [
+     "yakinsama tol 1e-5",
+     "174",
+     "1.7e-12",
+     "2.3e-13",
+     "4.0e-12",
+     "1.2e-14",
+     "6.8e-12",
+     "%100"
+    ]
+   ],
+   "not": "Her kipte 2 karşılaştırma dejeneredir: alt sınır bağlayıcı olmadığında bir bileşen tek bir yoğunluk değerine çöker (σ² → 0); 8 durumda scikit-learn bu nedenle hata vermiştir. Bu bulgu deneylerde varyans alt sınırının (1e-5…1e-3) gerekçesidir.",
+   "genislikler": null,
+   "sayisal": false
+  },
+  {
+   "tur": "h1",
+   "metin": "5. Doğrulama kümesinde yapılandırma seçimi"
+  },
+  {
+   "tur": "p",
+   "metin": "Doğrulama kümesinde (16 hasta, 583 kesit) 3 bileşen sayısı × 3 varyans alt sınırı × 2 tolerans × 2 bileşen seçimi × 10 posterior eşiği × 6 kenar bandı × 3 temizleme = **6.480 yapılandırma** değerlendirilmiştir. Seçim ölçütü, referansı pozitif doğrulama hastalarının ortalama hasta Dice değeridir; eşitlikte grid sırasındaki ilk yapılandırma seçilir. Seçilen yapılandırma test açılmadan dondurulmuş ve SHA-256 özeti kaydedilmiştir (3187307a2642e1a4a2e7af1d5586133812907a71e501ba97d89ddce082c06691)."
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 6. Dondurulmuş GMM/EM yapılandırması",
+   "basliklar": [
+    "Parametre",
+    "Değer",
+    "Aday kümesi"
+   ],
+   "satirlar": [
+    [
+     "Bileşen sayısı K",
+     "3",
+     "2, 3, 4"
+    ],
+    [
+     "Varyans alt sınırı σ²_min",
+     "1e-4",
+     "1e-5, 1e-4, 1e-3"
+    ],
+    [
+     "Yakınsama toleransı (ort. log-olabilirlik)",
+     "1e-3",
+     "1e-3, 1e-5"
+    ],
+    [
+     "En fazla iterasyon",
+     "1000",
+     "sabit"
+    ],
+    [
+     "Başlangıçlar",
+     "kmeans_kuantil, kmeans++_t1, kmeans++_t2",
+     "sabit (k-means tohumu 2026)"
+    ],
+    [
+     "Tümör adayı",
+     "en yüksek ortalamalı bileşen",
+     "1 veya 2 bileşen"
+    ],
+    [
+     "Posterior karar eşiği",
+     "0,75",
+     "0,50–0,95 (0,05 adım)"
+    ],
+    [
+     "Kenar bandı r (piksel)",
+     "25",
+     "0, 5, 10, 15, 20, 25"
+    ],
+    [
+     "Temizleme",
+     "açma–kapama (3×3) + kesitte en büyük bileşen",
+     "yok / açma–kapama / + en büyük bileşen"
+    ],
+    [
+     "Ön plan kuralı α",
+     "0,12",
+     "eğitimde seçildi"
+    ],
+    [
+     "Doğrulama ortalama hasta Dice",
+     "0,528",
+     ""
+    ],
+    [
+     "Doğrulama medyan hasta Dice [Q1; Q3]",
+     "0,543 [0,274; 0,792]",
+     ""
+    ]
+   ],
+   "not": null,
+   "genislikler": [
+    3,
+    3,
+    2.6
+   ],
+   "sayisal": false
+  },
+  {
+   "tur": "p",
+   "metin": "Seçilen kenar bandı (r = 25) aday aralığın üst sınırındadır. Bununla birlikte eğri bu bölgede düzleşmektedir (r = 20: 0,5273, r = 25: 0,5278); aday aralığı doğrulama sonucuna bakılarak genişletilmemiş, önceden belirlenen aday kümesi korunmuştur. Kenar bandı olmadan (r = 0) en iyi değer 0,303 olup bu fark, kafatası çıkarılmamış FLAIR'de en parlak bileşenin büyük ölçüde kafa derisi ve kemik iliği halkasına gitmesinden kaynaklanır (Şekil 2)."
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 7. Bileşen sayısı ve tümör bileşeni seçimine göre en iyi doğrulama sonucu",
+   "basliklar": [
+    "K",
+    "Tümör adayı",
+    "Ort. hasta Dice",
+    "Medyan",
+    "Ort. IoU",
+    "Ort. duyarlılık",
+    "Kaçırılan kesit",
+    "Eşik",
+    "r",
+    "Temizleme"
+   ],
+   "satirlar": [
+    [
+     "2",
+     "en yüksek 1",
+     "0,205",
+     "0,113",
+     "0,133",
+     "0,566",
+     "%11,6",
+     "0,50",
+     "25",
+     "AK+EB"
+    ],
+    [
+     "2",
+     "en yüksek 2",
+     "0,086",
+     "0,075",
+     "0,046",
+     "0,893",
+     "%0,0",
+     "0,50",
+     "25",
+     "AK+EB"
+    ],
+    [
+     "3",
+     "en yüksek 1",
+     "0,528",
+     "0,543",
+     "0,410",
+     "0,547",
+     "%10,1",
+     "0,75",
+     "25",
+     "AK+EB"
+    ],
+    [
+     "3",
+     "en yüksek 2",
+     "0,124",
+     "0,112",
+     "0,069",
+     "0,851",
+     "%0,5",
+     "0,95",
+     "25",
+     "AK+EB"
+    ],
+    [
+     "4",
+     "en yüksek 1",
+     "0,333",
+     "0,310",
+     "0,232",
+     "0,319",
+     "%27,6",
+     "0,50",
+     "25",
+     "AK+EB"
+    ],
+    [
+     "4",
+     "en yüksek 2",
+     "0,338",
+     "0,332",
+     "0,226",
+     "0,688",
+     "%2,5",
+     "0,95",
+     "25",
+     "AK+EB"
+    ]
+   ],
+   "not": "AK: açma–kapama, EB: en büyük bileşen. Her satır, ilgili (K, tümör adayı) için grid içindeki en iyi yapılandırmadır.",
+   "genislikler": [
+    0.6,
+    1.4,
+    1.2,
+    1,
+    1,
+    1.2,
+    1.2,
+    0.8,
+    0.6,
+    1.1
+   ],
+   "sayisal": true
+  },
+  {
+   "tur": "sekil",
+   "dosya": "sonuclar/gorseller/sekil1_dogrulama_K_esik.png",
+   "aciklama": "Şekil 1. Doğrulama kümesinde bileşen sayısı, tümör bileşeni seçimi ve posterior eşiğine göre ortalama hasta Dice.",
+   "genislik_oran": 1.0
+  },
+  {
+   "tur": "sekil",
+   "dosya": "sonuclar/gorseller/sekil2_son_islem.png",
+   "aciklama": "Şekil 2. Seçilen EM ayarı ve eşikte kenar bandı ve temizleme işleminin doğrulama Dice değerine etkisi.",
+   "genislik_oran": 0.75
+  },
+  {
+   "tur": "h2",
+   "metin": "5.1 Başlangıçların karşılaştırılması ve kararlılık"
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 8. Seçilen ayarda her başlangıcın tek başına kullanılması (doğrulama)",
+   "basliklar": [
+    "Başlangıç",
+    "Yakınsayan kesit",
+    "Seçilen çözüm",
+    "Ort. hasta Dice",
+    "Medyan",
+    "Kaçırılan kesit",
+    "Seçilen maske ile ort. kesit Dice",
+    "Aynı maske oranı"
+   ],
+   "satirlar": [
+    [
+     "k-means (kuantil)",
+     "578",
+     "393",
+     "0,533",
+     "0,565",
+     "%9,0",
+     "0,978",
+     "%93,5"
+    ],
+    [
+     "k-means++ (tohum 2027)",
+     "578",
+     "37",
+     "0,508",
+     "0,518",
+     "%8,5",
+     "0,972",
+     "%93,3"
+    ],
+    [
+     "k-means++ (tohum 2028)",
+     "578",
+     "148",
+     "0,446",
+     "0,498",
+     "%19,6",
+     "0,901",
+     "%79,1"
+    ],
+    [
+     "En yüksek log-olabilirlik (kural)",
+     "578",
+     "578",
+     "0,528",
+     "0,543",
+     "%10,1",
+     "1,000",
+     "%100,0"
+    ]
+   ],
+   "not": null,
+   "genislikler": [
+    2.2,
+    1,
+    1,
+    1,
+    0.9,
+    1,
+    1.3,
+    1
+   ],
+   "sayisal": true
+  },
+  {
+   "tur": "p",
+   "metin": "Ön planı olan bütün kesitlerde üç başlangıç da yakınsamıştır. Başlangıçlar arasında çözüm farkı vardır: k-means++ (tohum 2028) tek başına kullanıldığında ortalama hasta Dice 0,446 değerine düşmekte ve seçilen maske ile aynı maskeyi üretme oranı %79,1 düzeyinde kalmaktadır. Seçilen ile diğer başlangıçlar arasındaki log-olabilirlik farkının medyanı 0,0000, en büyüğü 0,133 olarak bulunmuştur. En yüksek log-olabilirlik kuralı her zaman en yüksek Dice değerini vermemektedir: k-means (kuantil) tek başına 0,533 elde ederken kural 0,528 vermiştir. Öneride tanımlanan kural (etiketsiz, olabilirliğe dayalı seçim) değiştirilmemiştir; çünkü başlangıcı Dice'a göre seçmek doğrulama etiketlerine ek bir uyum anlamına gelir. Olabilirlik ile bölütleme başarısı arasındaki bu uyumsuzluk, yoğunluk tabanlı modelin sınırlılıklarından biridir."
+  },
+  {
+   "tur": "h2",
+   "metin": "5.2 Yakınsama ve başarısız çıkarımlar"
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 9. EM ayarlarına göre yakınsama, başarısız çıkarım ve başlangıçların aynı çözüme ulaşma oranı (doğrulama)",
+   "basliklar": [
+    "K",
+    "σ²_min",
+    "tol",
+    "Başarılı kesit",
+    "Ön plan yetersiz",
+    "EM başarısız",
+    "Aynı çözüm oranı",
+    "Ort. iterasyon (kuantil)"
+   ],
+   "satirlar": [
+    [
+     "2",
+     "1e-5",
+     "1e-3",
+     "578",
+     "5",
+     "0",
+     "%27,7",
+     "8,6"
+    ],
+    [
+     "2",
+     "1e-5",
+     "1e-5",
+     "578",
+     "5",
+     "0",
+     "%64,0",
+     "32,0"
+    ],
+    [
+     "2",
+     "1e-4",
+     "1e-3",
+     "578",
+     "5",
+     "0",
+     "%29,8",
+     "8,3"
+    ],
+    [
+     "2",
+     "1e-4",
+     "1e-5",
+     "578",
+     "5",
+     "0",
+     "%66,1",
+     "31,1"
+    ],
+    [
+     "2",
+     "1e-3",
+     "1e-3",
+     "578",
+     "5",
+     "0",
+     "%32,0",
+     "7,3"
+    ],
+    [
+     "2",
+     "1e-3",
+     "1e-5",
+     "578",
+     "5",
+     "0",
+     "%66,8",
+     "26,0"
+    ],
+    [
+     "3",
+     "1e-5",
+     "1e-3",
+     "578",
+     "5",
+     "0",
+     "%19,4",
+     "6,7"
+    ],
+    [
+     "3",
+     "1e-5",
+     "1e-5",
+     "578",
+     "5",
+     "0",
+     "%45,8",
+     "53,7"
+    ],
+    [
+     "3",
+     "1e-4",
+     "1e-3",
+     "578",
+     "5",
+     "0",
+     "%21,3",
+     "6,6"
+    ],
+    [
+     "3",
+     "1e-4",
+     "1e-5",
+     "578",
+     "5",
+     "0",
+     "%47,9",
+     "51,7"
+    ],
+    [
+     "3",
+     "1e-3",
+     "1e-3",
+     "578",
+     "5",
+     "0",
+     "%23,2",
+     "5,6"
+    ],
+    [
+     "3",
+     "1e-3",
+     "1e-5",
+     "578",
+     "5",
+     "0",
+     "%46,2",
+     "34,9"
+    ],
+    [
+     "4",
+     "1e-5",
+     "1e-3",
+     "578",
+     "5",
+     "0",
+     "%0,3",
+     "7,3"
+    ],
+    [
+     "4",
+     "1e-5",
+     "1e-5",
+     "578",
+     "5",
+     "0",
+     "%6,9",
+     "89,8"
+    ],
+    [
+     "4",
+     "1e-4",
+     "1e-3",
+     "578",
+     "5",
+     "0",
+     "%1,0",
+     "7,2"
+    ],
+    [
+     "4",
+     "1e-4",
+     "1e-5",
+     "578",
+     "5",
+     "0",
+     "%8,7",
+     "87,2"
+    ],
+    [
+     "4",
+     "1e-3",
+     "1e-3",
+     "578",
+     "5",
+     "0",
+     "%3,8",
+     "6,0"
+    ],
+    [
+     "4",
+     "1e-3",
+     "1e-5",
+     "578",
+     "5",
+     "0",
+     "%8,0",
+     "54,5"
+    ]
+   ],
+   "not": "Aynı çözüm oranı: en az iki başlangıcın yakınsadığı kesitlerde bütün başlangıçların bileşen ortalamalarının 1e-4'ten az farkla aynı olduğu kesitlerin oranı. Ön planı yetersiz 5 kesit, tamamen siyah FLAIR kesitleridir.",
+   "genislikler": [
+    0.5,
+    0.9,
+    0.9,
+    1,
+    1,
+    1,
+    1.1,
+    1.2
+   ],
+   "sayisal": true
+  },
+  {
+   "tur": "p",
+   "metin": "Hiçbir ayarda EM'in geçerli çözüm üretemediği bir kesit olmamıştır; başarısız çıkarımların tamamı ön planı olmayan (tamamen siyah) kesitlerdir ve bu kesitlerin referansları boştur. Başlangıçların aynı çözüme ulaşma oranı bileşen sayısı arttıkça belirgin biçimde azalmaktadır (K = 4'te neredeyse hiç); log-olabilirlik yüzeyi çok tepelidir. Gevşek tolerans (1e-3) EM'i erken durdurduğu için oran daha da düşüktür; buna karşın doğrulama Dice değeri 1e-3 ile en yüksek çıkmıştır. Bu, kararlılık ile bölütleme başarısı arasında ayrı ayrı raporlanması gereken bir ödünleşimdir."
+  },
+  {
+   "tur": "h2",
+   "metin": "5.3 Sabit eşikleme referansı"
+  },
+  {
+   "tur": "p",
+   "metin": "Eşleştirilmiş karşılaştırma için sabit eşikleme öneride tanımlanan kuralla (0,05–0,95 aday, I ≥ eşik) doğrulamada ayarlanmıştır: seçilen eşik 0,35, doğrulama ortalama hasta Dice 0,178. Bu yöntemin sorumluluğu İP1'dedir; burada yalnızca referans olarak kullanılmıştır."
+  },
+  {
+   "tur": "h1",
+   "metin": "6. Nihai test değerlendirmesi"
+  },
+  {
+   "tur": "p",
+   "metin": "Test kümesi (16 hasta, 589 kesit) dondurulmuş ayarla bir kez açılmıştır. Test erişim kaydında 1 satır bulunmaktadır: “2026-12-11T12:29:44\ttest acildi\tayar_sha256=3187307a2642e1a4a2e7af1d5586133812907a71e501ba97d89ddce082c06691\tilk_degerlendirme”. Test betiği ayar dosyasının SHA-256 özeti tutmazsa çalışmaz. EM her test kesitinde yalnızca o kesitin etiketsiz yoğunluklarıyla çalışmış, referans maskeler yalnızca tahminler üretildikten sonra ölçüm için okunmuştur."
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 10. GMM/EM test sonuçlarının ayrıntısı",
+   "basliklar": [
+    "Ölçüt",
+    "Ortalama",
+    "Medyan",
+    "Q1",
+    "Q3",
+    "Min",
+    "Maks",
+    "n"
+   ],
+   "satirlar": [
+    [
+     "Hasta Dice",
+     "0,454",
+     "0,486",
+     "0,186",
+     "0,782",
+     "0,000",
+     "0,855",
+     "16"
+    ],
+    [
+     "Hasta IoU",
+     "0,350",
+     "0,323",
+     "0,103",
+     "0,643",
+     "0,000",
+     "0,747",
+     "16"
+    ],
+    [
+     "Hasta duyarlılığı",
+     "0,439",
+     "0,379",
+     "0,143",
+     "0,782",
+     "0,000",
+     "0,891",
+     "16"
+    ],
+    [
+     "Kesit Dice (pozitif referanslı kesitler)",
+     "0,524",
+     "0,697",
+     "0,117",
+     "0,868",
+     "0,000",
+     "0,953",
+     "206"
+    ],
+    [
+     "Kesit IoU",
+     "0,443",
+     "0,535",
+     "0,062",
+     "0,767",
+     "0,000",
+     "0,909",
+     "206"
+    ],
+    [
+     "Kesit duyarlılığı",
+     "0,482",
+     "0,588",
+     "0,063",
+     "0,843",
+     "0,000",
+     "1,000",
+     "206"
+    ]
+   ],
+   "not": "Ortalama hasta Dice için hasta bootstrap GA: %80 [0,351; 0,556], %95 [0,300; 0,607]. Kesit düzeyi ölçütler yalnız bilgi amaçlıdır; birincil ölçüt hasta düzeyinde toplanmış sayımlardan hesaplanır.",
+   "genislikler": [
+    2.6,
+    1,
+    1,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.6
+   ],
+   "sayisal": true
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 11. Boş referanslar, yanlış pozitifler ve kaçırılan tümörlü kesitler (test)",
+   "basliklar": [
+    "Ölçüt",
+    "GMM/EM",
+    "Sabit eşikleme"
+   ],
+   "satirlar": [
+    [
+     "Referansı tamamen boş hasta",
+     "0",
+     "0"
+    ],
+    [
+     "  bunlardan FP üretilen / toplam FP piksel",
+     "uygulanamaz / uygulanamaz",
+     "uygulanamaz / uygulanamaz"
+    ],
+    [
+     "Referansı boş kesit",
+     "383",
+     "383"
+    ],
+    [
+     "  FP üretilen kesit (oran)",
+     "273 (%71,3)",
+     "346 (%90,3)"
+    ],
+    [
+     "  toplam FP piksel",
+     "114143",
+     "1266495"
+    ],
+    [
+     "Tümörlü kesit",
+     "206",
+     "206"
+    ],
+    [
+     "  kaçırılan (tahmini tamamen boş)",
+     "20 (%9,7)",
+     "1 (%0,5)"
+    ]
+   ],
+   "not": "Test kümesinde referansı tamamen boş hasta olmadığından hasta düzeyindeki boş-referans FP ölçütü uygulanamaz. Bir LGG kohortunda tümörsüz kesit bulunması sağlıklı kontrol hastası bulunduğu anlamına gelmez.",
+   "genislikler": [
+    3,
+    2,
+    2
+   ],
+   "sayisal": true
+  },
+  {
+   "tur": "p",
+   "metin": "Referansı boş kesitlerin büyük bölümünde GMM/EM yine de bir maske üretmektedir. Bunun nedeni, kesit başına uydurulan karışımda en parlak bileşenin her kesitte var olması ve tümör olmayan kesitlerde bu bileşenin normal dokunun en parlak kısmına veya kenar bandı içinde kalan kafa kalıntısına karşılık gelmesidir. Kesit başına GMM'in “bu kesitte tümör yok” sonucuna varacak bir mekanizması yoktur; bu, yöntemin yapısal bir sınırlılığıdır."
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 12. Hasta bazında test sonuçları (kimlikler yeniden kodlanmıştır)",
+   "basliklar": [
+    "Hasta",
+    "Kesit",
+    "Tümörlü kesit",
+    "Etiketli yük (piksel)",
+    "Düşük yük",
+    "Dice",
+    "IoU",
+    "Duyarlılık",
+    "Kaçırılan kesit",
+    "Dice (sabit eşik.)"
+   ],
+   "satirlar": [
+    [
+     "T01",
+     "20",
+     "8",
+     "14535",
+     "",
+     "0,855",
+     "0,747",
+     "0,891",
+     "0",
+     "0,244"
+    ],
+    [
+     "T02",
+     "22",
+     "6",
+     "5078",
+     "evet",
+     "0,000",
+     "0,000",
+     "0,000",
+     "1",
+     "0,000"
+    ],
+    [
+     "T03",
+     "22",
+     "10",
+     "18783",
+     "",
+     "0,539",
+     "0,369",
+     "0,407",
+     "0",
+     "0,064"
+    ],
+    [
+     "T04",
+     "26",
+     "12",
+     "29134",
+     "",
+     "0,433",
+     "0,276",
+     "0,352",
+     "0",
+     "0,290"
+    ],
+    [
+     "T05",
+     "71",
+     "21",
+     "45724",
+     "",
+     "0,260",
+     "0,150",
+     "0,169",
+     "0",
+     "0,098"
+    ],
+    [
+     "T06",
+     "58",
+     "16",
+     "31494",
+     "",
+     "0,765",
+     "0,620",
+     "0,724",
+     "0",
+     "0,177"
+    ],
+    [
+     "T07",
+     "35",
+     "11",
+     "24387",
+     "",
+     "0,133",
+     "0,071",
+     "0,080",
+     "3",
+     "0,002"
+    ],
+    [
+     "T08",
+     "36",
+     "13",
+     "14513",
+     "",
+     "0,056",
+     "0,029",
+     "0,152",
+     "8",
+     "0,000"
+    ],
+    [
+     "T09",
+     "37",
+     "9",
+     "8028",
+     "",
+     "0,000",
+     "0,000",
+     "0,000",
+     "2",
+     "0,000"
+    ],
+    [
+     "T10",
+     "35",
+     "14",
+     "31568",
+     "",
+     "0,242",
+     "0,137",
+     "0,151",
+     "5",
+     "0,000"
+    ],
+    [
+     "T11",
+     "31",
+     "11",
+     "34928",
+     "",
+     "0,834",
+     "0,715",
+     "0,774",
+     "0",
+     "0,218"
+    ],
+    [
+     "T12",
+     "51",
+     "26",
+     "50929",
+     "",
+     "0,840",
+     "0,724",
+     "0,868",
+     "0",
+     "0,194"
+    ],
+    [
+     "T13",
+     "60",
+     "12",
+     "7524",
+     "evet",
+     "0,602",
+     "0,431",
+     "0,855",
+     "0",
+     "0,002"
+    ],
+    [
+     "T14",
+     "32",
+     "9",
+     "10269",
+     "",
+     "0,671",
+     "0,505",
+     "0,677",
+     "0",
+     "0,012"
+    ],
+    [
+     "T15",
+     "21",
+     "11",
+     "39834",
+     "",
+     "0,204",
+     "0,114",
+     "0,119",
+     "1",
+     "0,173"
+    ],
+    [
+     "T16",
+     "32",
+     "17",
+     "47860",
+     "",
+     "0,833",
+     "0,714",
+     "0,805",
+     "0",
+     "0,407"
+    ]
+   ],
+   "not": null,
+   "genislikler": [
+    0.7,
+    0.7,
+    0.9,
+    1.2,
+    0.8,
+    0.8,
+    0.8,
+    1,
+    0.9,
+    1.1
+   ],
+   "sayisal": true
+  },
+  {
+   "tur": "sekil",
+   "dosya": "sonuclar/gorseller/sekil3_test_hasta_dice.png",
+   "aciklama": "Şekil 3. Test hastalarında hasta düzeyinde Dice: GMM/EM ve sabit eşikleme (aynı hasta yatay çizgiyle bağlı).",
+   "genislik_oran": 0.85
+  },
+  {
+   "tur": "h2",
+   "metin": "6.1 Düşük tümör yükü alt grubu"
+  },
+  {
+   "tur": "p",
+   "metin": "Eğitimden belirlenen eşikle (7.641 piksel) test kümesinde 2 hasta (T02, T13) düşük yük grubundadır. GMM/EM bu grupta ortalama hasta Dice 0,301 (hastalar: 0,000, 0,602), diğer 14 hastada 0,476 vermiştir; sabit eşikleme düşük yük grubunda 0,001 elde etmiştir. Aynı eşikle doğrulama kümesinde 5 hasta düşük yük grubundadır ve GMM/EM ortalaması 0,382 (medyan 0,286) olmuştur. Alt gruptaki hasta sayısı çok küçük olduğundan güven aralıkları anlamlı değildir (test, n = 2: %95 GA [0,000; 0,602]); sonuç keşfedici niteliktedir. Yine de iki kümede de düşük yükte başarının düştüğü ve 0 Dice'lı hastaların bu grupta yoğunlaştığı görülmektedir."
+  },
+  {
+   "tur": "h2",
+   "metin": "6.2 Başarısız çıkarımlar, boş tahminler ve hesaplama maliyeti"
+  },
+  {
+   "tur": "p",
+   "metin": "Önceden belirlenen kural gereği GMM uydurulmayan test kesiti sayısı 4 (nedenler: ön plan yetersiz (tamamen siyah kesit) = 4); bunlardan referansı pozitif olan kesit sayısı 0 ve hepsi değerlendirmede tutulmuştur. EM'in geçerli çözüm üretemediği kesit yoktur; 585 kesitte üç başlangıç da yakınsamıştır. Seçilen çözümler başlangıçlara şöyle dağılmıştır: k-means (kuantil) 366, k-means++ (2027) 35, k-means++ (2028) 184. Ortalama EM iterasyon sayısı 7,6 olmuştur. Son işlem sonrası 130 kesitte tahmin maskesi boştur."
+  },
+  {
+   "tur": "p",
+   "metin": "Çıkarım süresi (tek çekirdek; ön plan, üç başlangıçla EM, posterior ve son işlem dahil) kesit başına ortalama 9,2 ms (medyan 9,1 ms), bütün test kümesi için toplam 5,4 s olarak ölçülmüştür. Kesit başına tepe bellek (tracemalloc) ortalama 2,6 MB, en çok 3,6 MB; sürecin veri yükleme dahil tepe bellek kullanımı 837 MB olarak ölçülmüştür. Yöntem eğitim gerektirmez ve GPU kullanmaz."
+  },
+  {
+   "tur": "h2",
+   "metin": "6.3 Nitel inceleme"
+  },
+  {
+   "tur": "sekil",
+   "dosya": "sonuclar/gorseller/sekil5_test_ornek_kesitler.png",
+   "aciklama": "Şekil 5. Test kesitlerinden örnekler (yukarıdan aşağıya en iyi, iki ara ve en kötü Dice). Sütunlar: FLAIR, uzman referansı, GMM/EM tahmini, tümör bileşeni posterioru.",
+   "genislik_oran": 1.0
+  },
+  {
+   "tur": "p",
+   "metin": "Başarılı durumlar, tümörle ilişkili FLAIR hiperintensitesinin beyin dokusundan belirgin biçimde parlak ve geniş olduğu kesitlerdir. Başarısızlık biçimleri: (1) anormallik en parlak bileşene girmez ve tahmin başka bir parlak bölgeye gider, tümör tamamen kaçırılır (ör. T02, T09; Şekil 5 son satır); (2) normal parlak doku veya kenar bandı içinde kalan kafa derisi kalıntısı en parlak bileşene girer ve en büyük bileşen olarak seçilir (ör. T08'de yanlış pozitif piksel sayısı gerçek pozitiflerin yaklaşık 28 katı); (3) geniş tümörlerde tümörün daha sönük kısımları dışarıda kalır ve duyarlılık düşer (ör. T05, T15)."
+  },
+  {
+   "tur": "h1",
+   "metin": "7. Dayanıklılık deneyleri"
+  },
+  {
+   "tur": "p",
+   "metin": "Öneride tanımlanan dört koşul test görüntülerine ayrı ayrı uygulanmıştır: parlaklık ×0,9 ve ×1,1; sıfır ortalamalı Gauss gürültüsü σ = 0,02 ve 0,05 ([0,1] biriminde), her biri üç sabit tohumla (1, 2, 3). Sonuçlar [0,1]'e kırpılmış, referans maskeler değiştirilmemiş, yöntem ve eşikler yeniden ayarlanmamıştır. Gürültü tohumlarının hasta sonuçları önce hasta içinde ortalanmış, fark güven aralıkları aynı hasta yeniden örneklemleriyle (2.000) hesaplanmıştır."
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 13. Dayanıklılık: test kümesi ortalama hasta Dice ve temiz koşula göre fark",
+   "basliklar": [
+    "Yöntem",
+    "Koşul",
+    "Ort. Dice",
+    "Medyan",
+    "Fark",
+    "Fark %95 GA",
+    "Kaçırılan kesit",
+    "Boş ref. kesitte FP"
+   ],
+   "satirlar": [
+    [
+     "GMM/EM",
+     "Temiz",
+     "0,454",
+     "0,486",
+     "–",
+     "–",
+     "%9,7",
+     "%71,3"
+    ],
+    [
+     "GMM/EM",
+     "Parlaklık ×0,9",
+     "0,454",
+     "0,486",
+     "0,000",
+     "[0,000; 0,000]",
+     "%9,7",
+     "%71,0"
+    ],
+    [
+     "GMM/EM",
+     "Parlaklık ×1,1",
+     "0,454",
+     "0,486",
+     "-0,000",
+     "[-0,001; -0,000]",
+     "%9,7",
+     "%71,8"
+    ],
+    [
+     "GMM/EM",
+     "Gürültü σ = 0,02",
+     "0,348",
+     "0,246",
+     "-0,106",
+     "[-0,171; -0,055]",
+     "%16,0",
+     "%69,2"
+    ],
+    [
+     "GMM/EM",
+     "Gürültü σ = 0,05",
+     "0,167",
+     "0,006",
+     "-0,287",
+     "[-0,412; -0,180]",
+     "%30,7",
+     "%63,7"
+    ],
+    [
+     "Sabit eşikleme",
+     "Temiz",
+     "0,118",
+     "0,081",
+     "–",
+     "–",
+     "%0,5",
+     "%90,3"
+    ],
+    [
+     "Sabit eşikleme",
+     "Parlaklık ×0,9",
+     "0,089",
+     "0,046",
+     "-0,029",
+     "[-0,057; -0,004]",
+     "%0,5",
+     "%90,1"
+    ],
+    [
+     "Sabit eşikleme",
+     "Parlaklık ×1,1",
+     "0,139",
+     "0,116",
+     "0,021",
+     "[0,004; 0,038]",
+     "%0,5",
+     "%91,4"
+    ],
+    [
+     "Sabit eşikleme",
+     "Gürültü σ = 0,02",
+     "0,119",
+     "0,085",
+     "0,002",
+     "[-0,000; 0,004]",
+     "%0,5",
+     "%91,3"
+    ],
+    [
+     "Sabit eşikleme",
+     "Gürültü σ = 0,05",
+     "0,121",
+     "0,089",
+     "0,003",
+     "[-0,007; 0,013]",
+     "%0,0",
+     "%92,3"
+    ]
+   ],
+   "not": null,
+   "genislikler": [
+    1.3,
+    1.5,
+    0.9,
+    0.9,
+    0.9,
+    1.5,
+    1,
+    1.1
+   ],
+   "sayisal": true
+  },
+  {
+   "tur": "p",
+   "metin": "GMM/EM için en büyük düşüş “Gürültü σ = 0,05” koşulunda görülmüştür (-0,287). Parlaklık çarpanları GMM/EM'i az etkiler, çünkü model her kesitte yeniden uydurulur ve parlaklık ölçeklemesi bileşenlerin göreli sırasını korur; ön plan kuralı da göreli bir eşik (α·P99) kullanır. Sabit eşikleme ise mutlak bir yoğunluk eşiğine dayandığından parlaklık değişimine doğrudan duyarlıdır. Gürültüde ise GMM/EM belirgin biçimde kötüleşmektedir. Ek inceleme (tümör alanı 2.000 pikselden büyük ilk 40 test kesiti, σ = 0,05, tohum 1; gurultu_teshisi.json) ön plan maskesinin değişmediğini (medyan alan 26.699 → 26.843 piksel) ve en parlak bileşenin parametrelerinin de az değiştiğini göstermiştir (ortalama 0,43 → 0,47; std 0,12 → 0,12). Düşüşün nedeni, posteriorun piksel başına hesaplanması ve uzamsal bağlam içermemesidir: gürültü posterior haritasını beneklendirir, eşik sonrası maske parçalanır ve 3×3 açma işlemi bu parçaları siler (tahmin alanı medyanı 935 → 111 piksel). Bu yüzden kaçırılan tümörlü kesit oranı temiz görüntüdeki %9,7 düzeyinden σ = 0,05'te %30,7 düzeyine çıkmaktadır. Sabit eşiklemenin gürültüden belirgin biçimde etkilenmemesi, seçilen eşiğin (0,35) gürültü genliğinin çok üzerinde olması ve başarısının zaten düşük olmasıyla uyumludur. Bu deneyler kontrollü bozulmalardır; gerçek cihaz veya merkez değişimine genelleme sonucu çıkarılmamalıdır."
+  },
+  {
+   "tur": "sekil",
+   "dosya": "sonuclar/gorseller/sekil4_dayaniklilik.png",
+   "aciklama": "Şekil 4. Kontrollü parlaklık ve gürültü koşullarında ortalama hasta Dice (test; gürültüde üç tohumun hasta içi ortalaması).",
+   "genislik_oran": 0.85
+  },
+  {
+   "tur": "h1",
+   "metin": "8. Sınırlılıklar"
+  },
+  {
+   "tur": "madde",
+   "maddeler": [
+    "**Tek kanal ve yoğunluk temelli model:** 1B GMM yalnız FLAIR yoğunluğunu kullanır; tümörle ilişkili hiperintensite ile normal parlak dokuyu (ve kafatası çıkarılmamış görüntüde kafa derisini) ayıracak uzamsal bilgi yoktur. Kenar bandı ve en büyük bileşen son işlemi bu sorunu yalnızca kısmen giderir.",
+    "**Kesit başına uydurma:** En parlak bileşen her kesitte vardır; yöntem tümörsüz kesitlerde “tümör yok” kararı veremez, bu nedenle boş referanslı kesitlerde yanlış pozitif oranı yüksektir.",
+    "**Olabilirlik ile başarı uyumsuzluğu:** En yüksek log-olabilirlikli başlangıç her zaman en iyi bölütlemeyi vermez; K arttıkça başlangıçlar farklı çözümlere gider.",
+    "**Küçük örneklem:** Doğrulama ve test kümelerinde 16'şar hasta vardır; ortalama Dice'ın %95 GA genişliği yaklaşık 0,31 kadardır. Düşük yük alt grubunda testte yalnız 2 hasta vardır.",
+    "**Doğrulamaya uyum:** 6.480 yapılandırma denenmiştir; doğrulama–test farkı (0,528 → 0,454) bu iyimserliği gösterir. Kenar bandı seçimi aday aralığın sınırındadır.",
+    "**Referanslar:** FLAIR anormallik maskeleri histopatolojik tümör sınırının birebir karşılığı değildir; fiziksel geometri olmadığından tümör yükü piksel sayısı olarak tanımlanmıştır ve kesit sayısı/örnekleme farkları taşır.",
+    "**Olasılıkların anlamı:** Posterior değerler karışım modeli içindeki göreli olasılıklardır; kalibre edilmiş klinik olasılık değildir."
+   ]
+  },
+  {
+   "tur": "h1",
+   "metin": "9. Sonuç"
+  },
+  {
+   "tur": "p",
+   "metin": "İP2 kapsamındaki GMM/EM yöntemi öneride tanımlanan protokolle uygulanmış ve doğrulanmıştır. NumPy/SciPy EM, scikit-learn ile aynı başlangıçta 1e-11 düzeyinde aynı sonucu vermiştir. Doğrulamada seçilip dondurulan yapılandırma (K = 3, en yüksek ortalamalı bileşen, posterior eşiği 0,75, kenar bandı 25 piksel, açma–kapama + en büyük bileşen) test kümesinde ortalama hasta Dice 0,454 (%95 GA [0,300; 0,607]) vermiştir. Bu değer sabit eşiklemeden 0,337 puan yüksektir (%95 GA [0,213; 0,459]). Yöntem hızlıdır (kesit başına yaklaşık 9 ms) ve eğitim gerektirmez; ancak hastalar arası başarı çok değişkendir, düşük tümör yükünde ve en parlak bileşene girmeyen anormalliklerde başarısız olabilir ve tümörsüz kesitlerde yanlış pozitif üretir."
+  },
+  {
+   "tur": "p",
+   "metin": "Tahmin ve olasılık dosyaları ortak veri sözleşmesindeki biçimde (tahmin_test_gmm.npy, olasilik_test_gmm.npy) İP5 ortak değerlendirmesine hazırdır. Hasta Dice değerleri aynı hasta sırasıyla kaydedildiğinden, PCA–lojistik regresyon ve U-Net sonuçlarıyla eşleştirilmiş bootstrap karşılaştırması aynı fonksiyonla (ip2/olcutler.py: eslestirilmis_bootstrap_fark) yapılabilir."
+  },
+  {
+   "tur": "h1",
+   "metin": "Ek A. Yeniden üretim"
+  },
+  {
+   "tur": "p",
+   "metin": "Proje kökünde, sanal ortam etkinken ve veri paketi veri_hazir/ klasöründeyken:"
+  },
+  {
+   "tur": "kod",
+   "satirlar": [
+    "python adim1_envanter.py          # envanter, ön plan kuralı, düşük yük eşiği",
+    "python adim2_referans_kontrol.py  # NumPy EM ↔ scikit-learn",
+    "python adim3_dogrulama.py         # doğrulamada seçim ve dondurma",
+    "python adim4_test.py              # nihai test (yalnız bir kez)",
+    "python adim5_dayaniklilik.py      # parlaklık / gürültü",
+    "python adim6_gorseller.py         # şekiller",
+    "python rapor/rapor_verisi.py && node rapor/docx_olustur.js rapor/rapor_verisi.json IP2_GMM_EM_Teknik_Rapor.docx"
+   ]
+  },
+  {
+   "tur": "tablo",
+   "baslik": "Tablo 14. Yazılım sürümleri ve tohumlar",
+   "basliklar": [
+    "Öğe",
+    "Değer"
+   ],
+   "satirlar": [
+    [
+     "Python / NumPy / SciPy",
+     "3.15.2 / 2.5.5 / 1.18.1"
+    ],
+    [
+     "scikit-learn / pandas / matplotlib",
+     "1.9.1 / 3.1.1 / 3.11.2"
+    ],
+    [
+     "Veri bölme tohumu (veri paketi)",
+     "42"
+    ],
+    [
+     "k-means tohumu",
+     "2026 (k-means++: 2027, 2028)"
+    ],
+    [
+     "Bootstrap",
+     "2000 örneklem, tohum 2026, hasta birimi, yüzdelik GA"
+    ],
+    [
+     "Gürültü tohumları",
+     "1, 2, 3"
+    ],
+    [
+     "Dondurulmuş ayar SHA-256",
+     "3187307a2642e1a4a2e7af1d5586133812907a71e501ba97d89ddce082c06691"
+    ]
+   ],
+   "not": null,
+   "genislikler": [
+    2,
+    5
+   ],
+   "sayisal": false
+  },
+  {
+   "tur": "h1",
+   "metin": "Ek B. Dosya yapısı"
+  },
+  {
+   "tur": "tablo",
+   "baslik": null,
+   "basliklar": [
+    "Yol",
+    "İçerik"
+   ],
+   "satirlar": [
+    [
+     "ip2/ayarlar.py",
+     "Bütün aday kümeleri, tohumlar, eşikler (tek kaynak)"
+    ],
+    [
+     "ip2/gmm_em.py",
+     "NumPy/SciPy GMM/EM, k-means başlangıçları, Bayes posterioru"
+    ],
+    [
+     "ip2/veri.py",
+     "Veri yükleme, görüntü temelli ön plan kuralı, hasta kodlama"
+    ],
+    [
+     "ip2/hat.py",
+     "Kesit başına uydurma, posterior haritası, çıkarım, paralel çalıştırma"
+    ],
+    [
+     "ip2/sonislem.py",
+     "Kenar bandı, açma–kapama, en büyük bileşen"
+    ],
+    [
+     "ip2/olcutler.py",
+     "Hasta/kesit düzeyi ölçütler, boş maske kuralları, bootstrap"
+    ],
+    [
+     "ip2/bozulma.py",
+     "Parlaklık ve gürültü koşulları"
+    ],
+    [
+     "sonuclar/envanter/",
+     "envanter.json, kume_ozeti.csv"
+    ],
+    [
+     "sonuclar/referans_kontrol/",
+     "NumPy–scikit-learn karşılaştırması"
+    ],
+    [
+     "sonuclar/dogrulama/",
+     "Grid (6.480 satır), dondurulmuş ayar + SHA-256, kararlılık, yakınsama, val tahminleri"
+    ],
+    [
+     "sonuclar/test/",
+     "ozet.json, hasta metrikleri, kesit çıkarım kayıtları, test tahminleri"
+    ],
+    [
+     "sonuclar/dayaniklilik/",
+     "Koşul özeti ve hasta × koşul sonuçları"
+    ],
+    [
+     "sonuclar/gorseller/",
+     "Şekil 1–5"
+    ],
+    [
+     "sonuclar/test_erisim_kaydi.txt",
+     "Test kümesine her erişimin zaman damgalı kaydı"
+    ],
+    [
+     "arsiv_onceki_surum/",
+     "Öneriye uymayan önceki çalışma (yalnız kayıt)"
+    ]
+   ],
+   "not": null,
+   "genislikler": [
+    2.2,
+    5
+   ],
+   "sayisal": false
+  }
+ ]
+}

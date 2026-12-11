@@ -1,0 +1,137 @@
+{
+  "butunluk_ve_ortusme_kontrolu_gecti": true,
+  "kumeler": {
+    "train": {
+      "hasta": 78,
+      "kesit": 2757,
+      "pozitif_maskeli_kesit": 968,
+      "bos_maskeli_kesit": 1789,
+      "tamamen_siyah_flair_kesit": 21,
+      "dislanan_kayit": 0,
+      "goruntu_maske_ad_eslesmesi": true,
+      "kayitli_tumor_piksel_maske_ile_ayni": true,
+      "tumor_var_bayragi_maske_ile_ayni": true,
+      "kesit_sirasi_ardisik": true,
+      "olcek_8bit_I_bolu_255": true,
+      "deger_araligi": [
+        0.0,
+        1.0
+      ],
+      "hasta_orani": 0.7091
+    },
+    "val": {
+      "hasta": 16,
+      "kesit": 583,
+      "pozitif_maskeli_kesit": 199,
+      "bos_maskeli_kesit": 384,
+      "tamamen_siyah_flair_kesit": 5,
+      "dislanan_kayit": 0,
+      "goruntu_maske_ad_eslesmesi": true,
+      "kayitli_tumor_piksel_maske_ile_ayni": true,
+      "tumor_var_bayragi_maske_ile_ayni": true,
+      "kesit_sirasi_ardisik": true,
+      "olcek_8bit_I_bolu_255": true,
+      "deger_araligi": [
+        0.0,
+        1.0
+      ],
+      "hasta_orani": 0.1455
+    },
+    "test": {
+      "hasta": 16,
+      "kesit": 589,
+      "pozitif_maskeli_kesit": 206,
+      "bos_maskeli_kesit": 383,
+      "tamamen_siyah_flair_kesit": 4,
+      "dislanan_kayit": 0,
+      "goruntu_maske_ad_eslesmesi": true,
+      "kayitli_tumor_piksel_maske_ile_ayni": true,
+      "tumor_var_bayragi_maske_ile_ayni": true,
+      "kesit_sirasi_ardisik": true,
+      "olcek_8bit_I_bolu_255": true,
+      "deger_araligi": [
+        0.0,
+        1.0
+      ],
+      "hasta_orani": 0.1455
+    }
+  },
+  "kumeler_arasi_ortak_hasta": {
+    "train-val": [],
+    "train-test": [],
+    "val-test": []
+  },
+  "hasta_ortusmesi_yok": true,
+  "yinelenen_kesit_gruplari": 2,
+  "farkli_hastalar_arasi_yinelenen_grup": 1,
+  "yinelenen_not": "Yinelenen gruplar tamamen siyah (boş) FLAIR kesitlerinden oluşur; farklı hastalara ait oldukları doğrulandığından silinmemiştir.",
+  "arka_plan": {
+    "kenar_bandi_piksel": 12,
+    "kenar_bandinda_tam_sifir_orani": 0.31619060922171094,
+    "kesit_basina_sifir_piksel_orani_medyan": 0.05042266845703125,
+    "kenar_bandi_deger_yuzdelikleri_(x255)": {
+      "50": 2,
+      "90": 6,
+      "99": 27,
+      "99.9": 135
+    },
+    "arka_plan_sifir_kodlu": false
+  },
+  "on_plan_kurali": {
+    "tanim": "G = Gauss(I, sigma=1); maske = delik_doldur(en_buyuk_bilesen(acma(G > alfa * P99(G), 2 tekrar)))",
+    "adaylar": [
+      {
+        "alfa": 0.05,
+        "egitim_tumor_kapsama": 1.0,
+        "ortalama_kenar_bandi_kaplamasi": 0.11753096489230819
+      },
+      {
+        "alfa": 0.08,
+        "egitim_tumor_kapsama": 0.9996057892057136,
+        "ortalama_kenar_bandi_kaplamasi": 0.0760074450056722
+      },
+      {
+        "alfa": 0.1,
+        "egitim_tumor_kapsama": 0.9996036409180064,
+        "ortalama_kenar_bandi_kaplamasi": 0.07069669010441632
+      },
+      {
+        "alfa": 0.12,
+        "egitim_tumor_kapsama": 0.999889363183075,
+        "ortalama_kenar_bandi_kaplamasi": 0.06692101043963507
+      },
+      {
+        "alfa": 0.15,
+        "egitim_tumor_kapsama": 0.9993957940823267,
+        "ortalama_kenar_bandi_kaplamasi": 0.06198286782387435
+      },
+      {
+        "alfa": 0.2,
+        "egitim_tumor_kapsama": 0.9983415218899776,
+        "ortalama_kenar_bandi_kaplamasi": 0.05497476097889304
+      }
+    ],
+    "secim_olcutu": "egitim tumor kapsama >= 0.9995 olan adaylar icinde en dusuk kenar kaplamasi",
+    "secilen_alfa": 0.12,
+    "ayarlar_dosyasindaki_alfa": 0.12
+  },
+  "fiziksel_geometri": {
+    "piksel_araligi_kayitli": false,
+    "kesit_araligi_kayitli": false,
+    "not": "Veri paketi ve 2B TIFF kaynakları piksel/kesit aralığı içermez; mm3 hacim hesaplanmaz. Yük ölçüsü: 'etiketli tümör piksel yükü' = hastanın mevcut kesitlerindeki toplam pozitif referans piksel sayısı."
+  },
+  "dusuk_tumor_yuku": {
+    "olcu": "etiketli_tumor_piksel_yuku",
+    "pozitif_referansli_egitim_hastasi": 78,
+    "referansi_bos_egitim_hastasi": 0,
+    "yuzdelik": 25,
+    "esik_piksel": 7641.0,
+    "egitim_yuk_dagilimi": {
+      "min": 1870,
+      "q1": 7641.0,
+      "medyan": 19073.5,
+      "max": 83395
+    },
+    "kural": "pozitif referansli val/test hastalarindan yuk <= esik olanlar dusuk yuk grubuna atanir"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ip2-rapor",
+  "private": true,
+  "description": "IP2 teknik raporunu rapor_verisi.json dosyasindan .docx olarak uretir",
+  "dependencies": { "docx": "^9.0.0" }
+}

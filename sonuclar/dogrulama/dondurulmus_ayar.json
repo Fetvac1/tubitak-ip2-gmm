@@ -1,0 +1,116 @@
+{
+  "yontem": "GMM/EM (kesit basina 1B, NumPy/SciPy)",
+  "olusturma_zamani": "2026-12-11T12:29:28",
+  "secim_olcutu": "dogrulama kumesinde pozitif referansli hastalarin ortalama hasta Dice degeri (en yuksek)",
+  "on_plan": {
+    "alfa": 0.12,
+    "sigma": 1.0,
+    "acma_iter": 2,
+    "min_piksel": 100
+  },
+  "K": 3,
+  "varyans_alt_siniri": 0.0001,
+  "tol": 0.001,
+  "top_m": 1,
+  "esik": 0.75,
+  "kenar_r": 25,
+  "temizleme": "acma_kapama_en_buyuk",
+  "max_iter": 1000,
+  "baslangiclar": [
+    "kmeans_kuantil",
+    "kmeans++_t1",
+    "kmeans++_t2"
+  ],
+  "kmeans_tohum": 2026,
+  "secim_kurali": "yakinsayan ve gecerli cozumler arasindan en yuksek ortalama log-olabilirlik",
+  "basarisiz_cikarim_kurali": "bos tahmin maskesi; kayit altina alinir; degerlendirmeden cikarilmaz",
+  "dogrulama_metrikleri": {
+    "birincil_ortalama_hasta_dice": 0.5277840547883941,
+    "hasta_dice": {
+      "n": 16,
+      "ortalama": 0.5277840547883941,
+      "medyan": 0.542606048080866,
+      "q1": 0.273939743758855,
+      "q3": 0.7917360138455979,
+      "iqr": 0.5177962700867429,
+      "min": 0.0,
+      "max": 0.8655014627559823,
+      "std": 0.3001897250776765
+    },
+    "hasta_iou": {
+      "n": 16,
+      "ortalama": 0.40976509532211103,
+      "medyan": 0.3723237666271431,
+      "q1": 0.15886863002779092,
+      "q3": 0.6553557770043863,
+      "iqr": 0.49648714697659535,
+      "min": 0.0,
+      "max": 0.7628934144406242,
+      "std": 0.2710529524766712
+    },
+    "hasta_duyarlilik": {
+      "n": 16,
+      "ortalama": 0.5468346235979089,
+      "medyan": 0.6385466232763877,
+      "q1": 0.3994505963673493,
+      "q3": 0.765982801322804,
+      "iqr": 0.36653220495545474,
+      "min": 0.0,
+      "max": 0.8941413515189088,
+      "std": 0.28829598053059435
+    },
+    "pozitif_referansli_hasta": 16,
+    "bos_referansli_hasta": 0,
+    "bos_referansli_hasta_fp_olan": "uygulanamaz",
+    "bos_referansli_hasta_fp_piksel": "uygulanamaz",
+    "kacirilan_tumorlu_kesit": 20,
+    "tumorlu_kesit": 199,
+    "kacirilan_tumorlu_kesit_orani": 0.10050251256281408,
+    "kesit_duzeyi": {
+      "pozitif_kesit_sayisi": 199,
+      "kesit_dice": {
+        "n": 199,
+        "ortalama": 0.5413549910644314,
+        "medyan": 0.7161060142711518,
+        "q1": 0.15721749529445644,
+        "q3": 0.8511940815879735,
+        "iqr": 0.693976586293517,
+        "min": 0.0,
+        "max": 0.9622837370242214,
+        "std": 0.3571700319040036
+      },
+      "kesit_iou": {
+        "n": 199,
+        "ortalama": 0.44964700697381366,
+        "medyan": 0.5577610162763001,
+        "q1": 0.08532140903726024,
+        "q3": 0.7409384227464251,
+        "iqr": 0.6556170137091648,
+        "min": 0.0,
+        "max": 0.9273091030343448,
+        "std": 0.32575222700134976
+      },
+      "kesit_duyarlilik": {
+        "n": 199,
+        "ortalama": 0.4850976279803753,
+        "medyan": 0.5849292256452956,
+        "q1": 0.08544669253510717,
+        "q3": 0.8091630591630592,
+        "iqr": 0.723716366627952,
+        "min": 0.0,
+        "max": 0.9735698769007965,
+        "std": 0.3567106764147794
+      },
+      "bos_referansli_kesit_sayisi": 384,
+      "bos_referansli_kesitte_fp_olan": 254,
+      "bos_referansli_kesit_fp_piksel": 321701,
+      "bos_referansli_kesit_fp_orani": 0.6614583333333334
+    }
+  },
+  "grid_boyutu": 6480,
+  "sabit_esikleme_referansi": {
+    "esik": 0.35,
+    "dogrulama_birincil": 0.17751407232672972
+  },
+  "dusuk_yuk_esigi_piksel": 7641.0
+}
